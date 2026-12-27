@@ -1,0 +1,49 @@
+using System.ComponentModel.DataAnnotations;
+using Microsoft.EntityFrameworkCore;
+
+namespace LocadoraApi;
+
+//situacao do equipamento//
+public enum Status { Disponivel, Reservado, Alugado, EmManutencao }
+
+//tabelas//
+public class Cliente
+{
+    public int Id { get; set; }
+    public string Nome { get; set; } = "";
+    public string Email { get; set; } = "";
+    public string Telefone { get; set; } = "";
+}
+
+public class Equipamento
+{
+    public int Id { get; set; }
+    public string Nome { get; set; } = "";
+    public string NumeroSerie { get; set; } = "";
+    public decimal ValorDiaria { get; set; }
+    public Status Status { get; set; } = Status.Disponivel;
+}
+
+//validacao do que chega na api//
+public record ClienteEntrada(
+    [Required, StringLength(100)] string Nome,
+    [Required, EmailAddress, StringLength(150)] string Email,
+    [Required, RegularExpression(@"^[0-9()+\-\s]{8,20}$", ErrorMessage = "Utilize um número real")] string Telefone);
+
+public record EquipamentoEntrada(
+    [Required, StringLength(100)] string Nome,
+    [Required, StringLength(50)] string NumeroSerie,
+    [Range(1, 100000)] decimal ValorDiaria);
+
+public class Banco(DbContextOptions<Banco> opcoes) : DbContext(opcoes)
+{
+    public DbSet<Cliente> Clientes => Set<Cliente>();
+    public DbSet<Equipamento> Equipamentos => Set<Equipamento>();
+
+    //nao deixa repetir email nem numero de serie//
+    protected override void OnModelCreating(ModelBuilder m)
+    {
+        m.Entity<Cliente>().HasIndex(c => c.Email).IsUnique();
+        m.Entity<Equipamento>().HasIndex(e => e.NumeroSerie).IsUnique();
+    }
+}
