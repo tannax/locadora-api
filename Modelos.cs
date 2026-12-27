@@ -24,6 +24,23 @@ public class Equipamento
     public Status Status { get; set; } = Status.Disponivel;
 }
 
+//aluguel, um equipamento por vez//
+public class Aluguel
+{
+    public int Id { get; set; }
+    public int ClienteId { get; set; }
+    public int EquipamentoId { get; set; }
+    public DateOnly Inicio { get; set; }
+    public DateOnly FimPrevisto { get; set; }
+    public DateOnly? RetiradoEm { get; set; }
+    public DateOnly? DevolvidoEm { get; set; }
+    public bool Cancelado { get; set; }
+    public decimal ValorDiaria { get; set; }
+    public decimal? Total { get; set; }
+}
+
+public record AluguelEntrada(int ClienteId, int EquipamentoId, DateOnly Inicio, DateOnly FimPrevisto);
+
 //validacao do que chega na api//
 public record ClienteEntrada(
     [Required, StringLength(100)] string Nome,
@@ -40,10 +57,14 @@ public class Banco(DbContextOptions<Banco> opcoes) : DbContext(opcoes)
     public DbSet<Cliente> Clientes => Set<Cliente>();
     public DbSet<Equipamento> Equipamentos => Set<Equipamento>();
 
+    public DbSet<Aluguel> Alugueis => Set<Aluguel>();
+
     //nao deixa repetir email nem numero de serie//
     protected override void OnModelCreating(ModelBuilder m)
     {
         m.Entity<Cliente>().HasIndex(c => c.Email).IsUnique();
         m.Entity<Equipamento>().HasIndex(e => e.NumeroSerie).IsUnique();
+        m.Entity<Aluguel>().HasOne<Cliente>().WithMany().HasForeignKey(a => a.ClienteId);
+        m.Entity<Aluguel>().HasOne<Equipamento>().WithMany().HasForeignKey(a => a.EquipamentoId);
     }
 }
