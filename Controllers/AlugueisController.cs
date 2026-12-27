@@ -82,6 +82,14 @@ public class AlugueisController(Banco banco) : ControllerBase
         var item = await banco.Equipamentos.FindAsync(a.EquipamentoId);
         item!.Status = comDefeito ? Status.EmManutencao : Status.Disponivel;
 
+        //defeito na vistoria abre a os sozinho//
+        if (comDefeito)
+            banco.Add(new OrdemServico
+            {
+                EquipamentoId = a.EquipamentoId, AluguelId = a.Id,
+                Defeito = "Defeito na vistoria de devolução", AbertaEm = Hoje
+            });
+
         //diarias contratadas mais atraso com 50% de multa//
         var dias = a.FimPrevisto.DayNumber - a.Inicio.DayNumber + 1;
         var atraso = Math.Max(0, Hoje.DayNumber - a.FimPrevisto.DayNumber);
