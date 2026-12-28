@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 var builder = WebApplication.CreateBuilder(args);
 
 //banco de dados//
-builder.Services.AddDbContext<Banco>(o => o.UseSqlite("Data Source=locadora.db"));
+builder.Services.AddDbContext<Banco>(o => o.UseSqlite(builder.Configuration["BANCO"] ?? "Data Source=locadora.db"));
 
 //controllers e swagger//
 builder.Services.AddControllers()
