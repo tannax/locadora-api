@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from './api.js'
+import Selo from './Selo.jsx'
 import Alugueis from './Alugueis.jsx'
 import Ordens from './Ordens.jsx'
 import Dashboard from './Dashboard.jsx'
@@ -39,8 +40,9 @@ function Login({ entrar }) {
     }
 
     return (
-        <main className="caixa">
+        <main className="caixa login">
             <h1>Locadora</h1>
+            <p>Entre para gerenciar aluguéis e manutenção.</p>
             <form onSubmit={enviar}>
                 <label>Login<input name="login" required /></label>
                 <label>Senha<input name="senha" type="password" required /></label>
@@ -62,7 +64,7 @@ const secoes = {
             { name: 'numeroSerie', rotulo: 'Número de série', maxLength: 50 },
             { name: 'valorDiaria', rotulo: 'Valor da diária', type: 'number', min: 1, max: 100000, step: '0.01' }
         ],
-        linha: i => `${i.nome} (${i.numeroSerie}) · R$ ${i.valorDiaria}/dia · ${i.status}`
+        linha: i => <><strong>{i.nome}</strong> ({i.numeroSerie}), R$ {i.valorDiaria} por dia <Selo valor={i.status} /></>
     },
     clientes: {
         titulo: 'Clientes',
@@ -73,7 +75,7 @@ const secoes = {
             { name: 'email', rotulo: 'Email', type: 'email', maxLength: 150 },
             { name: 'telefone', rotulo: 'Telefone', type: 'tel', maxLength: 20 }
         ],
-        linha: c => `${c.nome} · ${c.email} · ${c.telefone}`
+        linha: c => <><strong>{c.nome}</strong><br />{c.email}, {c.telefone}</>
     },
     alugueis: { titulo: 'Aluguéis', veem: ['Administrador', 'Atendente'], tela: Alugueis },
     ordens: { titulo: 'Ordens de serviço', veem: ['Administrador', 'Tecnico'], tela: Ordens },
@@ -84,15 +86,20 @@ const secoes = {
 function Inicio({ sessao, sair }) {
     const [atual, setAtual] = useState('equipamentos')
     const Tela = secoes[atual].tela ?? Secao
+    const [aberto, setAberto] = useState(false)
 
     return (
         <main className="caixa">
             <header>
-                <nav>
+                <strong className="marca">Locadora</strong>
+                <button className="sanduiche" aria-label="Menu" aria-expanded={aberto} onClick={() => setAberto(!aberto)}>
+                    {aberto ? '✕' : '☰'}
+                </button>
+                <nav id="menu" className={aberto ? 'aberto' : ''}>
                     {Object.entries(secoes)
                         .filter(([, s]) => s.veem.includes(sessao.perfil))
                         .map(([id, s]) => (
-                            <button key={id} aria-pressed={id === atual} onClick={() => setAtual(id)}>{s.titulo}</button>
+                            <button key={id} aria-pressed={id === atual} onClick={() => { setAtual(id); setAberto(false) }}>{s.titulo}</button>
                         ))}
                 </nav>
                 <span>{sessao.perfil}</span>

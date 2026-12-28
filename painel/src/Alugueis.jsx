@@ -1,4 +1,5 @@
 import { useDados, cadastrar, data } from './useDados.js'
+import Selo from './Selo.jsx'
 
 //reserva, retirada e devolucao//
 export default function Alugueis({ sessao, sair }) {
@@ -36,8 +37,8 @@ export default function Alugueis({ sessao, sair }) {
                 {alugueis.map(a => (
                     <li key={a.id}>
                         {nome(clientes, a.clienteId)} · {nome(equipamentos, a.equipamentoId)} · {data(a.inicio)} a {data(a.fimPrevisto)}{' '}
-                        {a.cancelado ? '· Cancelado'
-                            : a.devolvidoEm ? `· Devolvido, total R$ ${a.total}`
+                        {a.cancelado ? <Selo valor="Cancelado" />
+                            : a.devolvidoEm ? <><Selo valor="Devolvido" /> total R$ {a.total}</>
                             : a.retiradoEm ? <>{acao(a, 'devolucao', 'Devolver')} {acao(a, 'devolucao?comDefeito=true', 'Devolver com defeito')}</>
                             : <>{acao(a, 'retirada', 'Retirar')} {acao(a, 'cancelamento', 'Cancelar')}</>}
                     </li>

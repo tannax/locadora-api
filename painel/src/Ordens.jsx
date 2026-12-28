@@ -1,4 +1,5 @@
 import { useDados, cadastrar, data } from './useDados.js'
+import Selo from './Selo.jsx'
 
 //ordens de servico//
 export default function Ordens({ sessao, sair }) {
@@ -24,7 +25,7 @@ export default function Ordens({ sessao, sair }) {
             <ul>
                 {ordens.map(o => (
                     <li key={o.id}>
-                        OS {o.id} · {equipamentos.find(i => i.id === o.equipamentoId)?.nome} · {o.defeito} · {o.status}
+                        OS {o.id} · {equipamentos.find(i => i.id === o.equipamentoId)?.nome} · {o.defeito} <Selo valor={o.status} />
                         {o.custo != null && ` · R$ ${o.custo}`} · aberta em {data(o.abertaEm)}
                         {o.status !== 'Concluida' && (
                             <form onSubmit={e => cadastrar(e, `/ordens-servico/${o.id}/orcamento`, enviar)}>
