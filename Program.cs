@@ -11,7 +11,13 @@ using Microsoft.EntityFrameworkCore;
 var builder = WebApplication.CreateBuilder(args);
 
 //banco de dados//
-builder.Services.AddDbContext<Banco>(o => o.UseSqlite(builder.Configuration["BANCO"] ?? "Data Source=locadora.db"));
+builder.Services.AddDbContext<Banco>(o =>
+{
+    //sem BANCO usa o sqlite local, com BANCO usa o postgres//
+    var conexao = builder.Configuration["BANCO"] ?? "Data Source=locadora.db";
+    if (conexao.StartsWith("Data Source")) o.UseSqlite(conexao);
+    else o.UseNpgsql(conexao);
+});
 
 //controllers e swagger//
 builder.Services.AddControllers()
@@ -85,6 +91,17 @@ using (var escopo = app.Services.CreateScope())
     }
 }
 
+//duas gravacoes ao mesmo tempo viram 409 em vez de 500//
+app.Use(async (ctx, proximo) =>
+{
+    try { await proximo(ctx); }
+    catch (Exception erro) when (Conflito(erro))
+    {
+        ctx.Response.StatusCode = StatusCodes.Status409Conflict;
+        await ctx.Response.WriteAsJsonAsync("Outra pessoa alterou os dados, tente de novo");
+    }
+});
+
 app.UseSwagger();
 app.UseSwaggerUI();
 app.UseRateLimiter();
@@ -92,3 +109,11 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 app.Run();
+
+//40001 e transacao concorrente, 23505 e valor repetido//
+static bool Conflito(Exception? e)
+{
+    for (; e != null; e = e.InnerException)
+        if (e is Npgsql.PostgresException { SqlState: "40001" or "23505" }) return true;
+    return false;
+}
