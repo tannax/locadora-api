@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from './api.js'
+import Alugueis from './Alugueis.jsx'
+import Ordens from './Ordens.jsx'
 
 export default function App() {
     const [sessao, setSessao] = useState(() => JSON.parse(sessionStorage.getItem('sessao')))
@@ -71,12 +73,15 @@ const secoes = {
             { name: 'telefone', rotulo: 'Telefone', type: 'tel', maxLength: 20 }
         ],
         linha: c => `${c.nome} · ${c.email} · ${c.telefone}`
-    }
+    },
+    alugueis: { titulo: 'Aluguéis', veem: ['Administrador', 'Atendente'], tela: Alugueis },
+    ordens: { titulo: 'Ordens de serviço', veem: ['Administrador', 'Tecnico'], tela: Ordens }
 }
 
 //menu conforme o perfil//
 function Inicio({ sessao, sair }) {
     const [atual, setAtual] = useState('equipamentos')
+    const Tela = secoes[atual].tela ?? Secao
 
     return (
         <main className="caixa">
@@ -91,7 +96,7 @@ function Inicio({ sessao, sair }) {
                 <span>{sessao.perfil}</span>
                 <button onClick={sair}>Sair</button>
             </header>
-            <Secao key={atual} rota={'/' + atual} {...secoes[atual]} sessao={sessao} sair={sair} />
+            <Tela key={atual} rota={'/' + atual} {...secoes[atual]} sessao={sessao} sair={sair} />
         </main>
     )
 }

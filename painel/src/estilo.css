@@ -14,3 +14,4 @@ li { margin-bottom: 8px; }
 .erro { color: #b91c1c; }
 nav { display: flex; gap: 8px; }
 button[aria-pressed="true"] { background: #18181b; color: #fff; }
+select { font: inherit; padding: 8px; }

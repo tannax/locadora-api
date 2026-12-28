@@ -1,11 +1,11 @@
 const base = import.meta.env.VITE_API ?? 'http://localhost:5000'
 
 //chamada unica para a api//
-export async function api(rota, { token, dados } = {}) {
+export async function api(rota, { token, dados, metodo } = {}) {
     let resposta
     try {
         resposta = await fetch(base + rota, {
-            method: dados ? 'POST' : 'GET',
+            method: metodo ?? (dados ? 'POST' : 'GET'),
             headers: {
                 'Content-Type': 'application/json',
                 ...(token && { Authorization: `Bearer ${token}` })
