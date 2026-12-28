@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -17,7 +18,7 @@ public class EquipamentosController(Banco banco) : ControllerBase
         await banco.Equipamentos.FindAsync(id) is { } e ? e : NotFound();
 
     //cadastro//
-    [HttpPost]
+    [HttpPost, Authorize(Roles = "Administrador")]
     public async Task<ActionResult<Equipamento>> Criar(EquipamentoEntrada dados)
     {
         var item = new Equipamento();
@@ -26,7 +27,7 @@ public class EquipamentosController(Banco banco) : ControllerBase
     }
 
     //edicao, o status so muda pelo aluguel ou pela os//
-    [HttpPut("{id}")]
+    [HttpPut("{id}"), Authorize(Roles = "Administrador")]
     public async Task<ActionResult<Equipamento>> Editar(int id, EquipamentoEntrada dados)
     {
         var item = await banco.Equipamentos.FindAsync(id);

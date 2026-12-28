@@ -1,8 +1,10 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace LocadoraApi.Controllers;
 
+[Authorize(Roles = "Administrador,Atendente")]
 [ApiController, Route("clientes")]
 public class ClientesController(Banco banco) : ControllerBase
 {

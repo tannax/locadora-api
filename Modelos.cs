@@ -60,6 +60,19 @@ public record OsEntrada(int EquipamentoId, [Required, StringLength(500)] string 
 
 public record OrcamentoEntrada([Range(0, 100000)] decimal Custo);
 
+//usuarios do sistema//
+public class Usuario
+{
+    public int Id { get; set; }
+    public string Login { get; set; } = "";
+    public string SenhaHash { get; set; } = "";
+    public string Perfil { get; set; } = "";
+}
+
+public record LoginEntrada(
+    [Required, StringLength(50)] string Login,
+    [Required, StringLength(100)] string Senha);
+
 //validacao do que chega na api//
 public record ClienteEntrada(
     [Required, StringLength(100)] string Nome,
@@ -80,10 +93,13 @@ public class Banco(DbContextOptions<Banco> opcoes) : DbContext(opcoes)
 
     public DbSet<OrdemServico> OrdensServico => Set<OrdemServico>();
 
+    public DbSet<Usuario> Usuarios => Set<Usuario>();
+
     //nao deixa repetir email nem numero de serie//
     protected override void OnModelCreating(ModelBuilder m)
     {
         m.Entity<Cliente>().HasIndex(c => c.Email).IsUnique();
+        m.Entity<Usuario>().HasIndex(u => u.Login).IsUnique();
         m.Entity<Equipamento>().HasIndex(e => e.NumeroSerie).IsUnique();
         m.Entity<Aluguel>().HasOne<Cliente>().WithMany().HasForeignKey(a => a.ClienteId);
         m.Entity<Aluguel>().HasOne<Equipamento>().WithMany().HasForeignKey(a => a.EquipamentoId);
