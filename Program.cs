@@ -19,6 +19,11 @@ builder.Services.AddDbContext<Banco>(o =>
     else o.UseNpgsql(conexao);
 });
 
+//libera o painel em react//
+builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
+    .WithOrigins(builder.Configuration["ORIGEM"] ?? "http://localhost:5173")
+    .AllowAnyHeader().AllowAnyMethod()));
+
 //controllers e swagger//
 builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
@@ -90,6 +95,8 @@ using (var escopo = app.Services.CreateScope())
         banco.SaveChanges();
     }
 }
+
+app.UseCors();
 
 //duas gravacoes ao mesmo tempo viram 409 em vez de 500//
 app.Use(async (ctx, proximo) =>
