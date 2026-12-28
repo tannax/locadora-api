@@ -12,6 +12,14 @@ button { cursor: pointer; }
 header { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
 li { margin-bottom: 8px; }
 .erro { color: #b91c1c; }
-nav { display: flex; gap: 8px; }
+nav { display: flex; gap: 8px; flex-wrap: wrap; }
 button[aria-pressed="true"] { background: #18181b; color: #fff; }
 select { font: inherit; padding: 8px; }
+
+/* Dashboard */
+.cartoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.cartoes div { border: 1px solid #e4e4e7; border-radius: 8px; padding: 12px; display: grid; gap: 4px; }
+.cartoes strong { font-size: 1.3rem; }
+.rolagem { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e4e4e7; }

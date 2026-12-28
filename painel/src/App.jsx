@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { api } from './api.js'
 import Alugueis from './Alugueis.jsx'
 import Ordens from './Ordens.jsx'
+import Dashboard from './Dashboard.jsx'
 
 export default function App() {
     const [sessao, setSessao] = useState(() => JSON.parse(sessionStorage.getItem('sessao')))
@@ -75,7 +76,8 @@ const secoes = {
         linha: c => `${c.nome} · ${c.email} · ${c.telefone}`
     },
     alugueis: { titulo: 'Aluguéis', veem: ['Administrador', 'Atendente'], tela: Alugueis },
-    ordens: { titulo: 'Ordens de serviço', veem: ['Administrador', 'Tecnico'], tela: Ordens }
+    ordens: { titulo: 'Ordens de serviço', veem: ['Administrador', 'Tecnico'], tela: Ordens },
+    dashboard: { titulo: 'Dashboard', veem: ['Administrador'], tela: Dashboard }
 }
 
 //menu conforme o perfil//
