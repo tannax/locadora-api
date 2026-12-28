@@ -48,34 +48,98 @@ function Login({ entrar }) {
     )
 }
 
-//tela inicial com os equipamentos//
-function Inicio({ sessao, sair }) {
-    const [itens, setItens] = useState(null)
-    const [erro, setErro] = useState('')
+//cadastros do painel//
+const secoes = {
+    equipamentos: {
+        titulo: 'Equipamentos',
+        criam: ['Administrador'],
+        veem: ['Administrador', 'Atendente', 'Tecnico'],
+        campos: [
+            { name: 'nome', rotulo: 'Nome', maxLength: 100 },
+            { name: 'numeroSerie', rotulo: 'Número de série', maxLength: 50 },
+            { name: 'valorDiaria', rotulo: 'Valor da diária', type: 'number', min: 1, max: 100000, step: '0.01' }
+        ],
+        linha: i => `${i.nome} (${i.numeroSerie}) · R$ ${i.valorDiaria}/dia · ${i.status}`
+    },
+    clientes: {
+        titulo: 'Clientes',
+        criam: ['Administrador', 'Atendente'],
+        veem: ['Administrador', 'Atendente'],
+        campos: [
+            { name: 'nome', rotulo: 'Nome', maxLength: 100 },
+            { name: 'email', rotulo: 'Email', type: 'email', maxLength: 150 },
+            { name: 'telefone', rotulo: 'Telefone', type: 'tel', maxLength: 20 }
+        ],
+        linha: c => `${c.nome} · ${c.email} · ${c.telefone}`
+    }
+}
 
-    useEffect(() => {
-        api('/equipamentos', { token: sessao.token })
-            .then(setItens)
-            .catch(falha => falha.status === 401 ? sair() : setErro(falha.message))
-    }, [])
+//menu conforme o perfil//
+function Inicio({ sessao, sair }) {
+    const [atual, setAtual] = useState('equipamentos')
 
     return (
         <main className="caixa">
             <header>
-                <h1>Equipamentos</h1>
+                <nav>
+                    {Object.entries(secoes)
+                        .filter(([, s]) => s.veem.includes(sessao.perfil))
+                        .map(([id, s]) => (
+                            <button key={id} aria-pressed={id === atual} onClick={() => setAtual(id)}>{s.titulo}</button>
+                        ))}
+                </nav>
                 <span>{sessao.perfil}</span>
                 <button onClick={sair}>Sair</button>
             </header>
+            <Secao key={atual} rota={'/' + atual} {...secoes[atual]} sessao={sessao} sair={sair} />
+        </main>
+    )
+}
+
+//lista e formulario//
+function Secao({ titulo, rota, campos, criam, linha, sessao, sair }) {
+    const [itens, setItens] = useState(null)
+    const [pagina, setPagina] = useState(1)
+    const [erro, setErro] = useState('')
+    const [enviando, setEnviando] = useState(false)
+
+    const falhou = falha => falha.status === 401 ? sair() : setErro(falha.message)
+    const carregar = () => api(`${rota}?pagina=${pagina}`, { token: sessao.token }).then(setItens).catch(falhou)
+
+    useEffect(() => { carregar() }, [pagina])
+
+    async function salvar(e) {
+        e.preventDefault()
+        const form = e.target
+        setErro('')
+        setEnviando(true)
+        try {
+            await api(rota, { token: sessao.token, dados: Object.fromEntries(new FormData(form)) })
+            form.reset()
+            await carregar()
+        } catch (falha) {
+            falhou(falha)
+        }
+        setEnviando(false)
+    }
+
+    return (
+        <>
+            <h1>{titulo}</h1>
+            {criam.includes(sessao.perfil) && (
+                <form onSubmit={salvar}>
+                    {campos.map(({ rotulo, ...campo }) => (
+                        <label key={campo.name}>{rotulo}<input {...campo} required /></label>
+                    ))}
+                    <button disabled={enviando}>{enviando ? 'Salvando...' : 'Cadastrar'}</button>
+                </form>
+            )}
             {erro && <p className="erro">{erro}</p>}
             {!itens && !erro && <p>Carregando o servidor...</p>}
-            {itens?.length === 0 && <p>Nenhum equipamento cadastrado.</p>}
-            <ul>
-                {itens?.map(i => (
-                    <li key={i.id}>
-                        <strong>{i.nome}</strong> ({i.numeroSerie}) · R$ {i.valorDiaria}/dia · {i.status}
-                    </li>
-                ))}
-            </ul>
-        </main>
+            {itens?.length === 0 && <p>Nada para mostrar.</p>}
+            <ul>{itens?.map(i => <li key={i.id}>{linha(i)}</li>)}</ul>
+            <button disabled={pagina === 1} onClick={() => setPagina(pagina - 1)}>Anterior</button>{' '}
+            <button disabled={!itens || itens.length < 20} onClick={() => setPagina(pagina + 1)}>Próxima</button>
+        </>
     )
 }

@@ -12,3 +12,5 @@ button { cursor: pointer; }
 header { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
 li { margin-bottom: 8px; }
 .erro { color: #b91c1c; }
+nav { display: flex; gap: 8px; }
+button[aria-pressed="true"] { background: #18181b; color: #fff; }
